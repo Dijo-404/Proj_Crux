@@ -70,3 +70,31 @@ examples:
     source: json-schema
     document: ../events/scoring-completed-v1.schema.json
     valid: false
+  - file: invalid/create-consent.missing-business-id.json
+    source: openapi
+    document: ../openapi/bff-v1.yaml
+    schema: CreateConsentRequest
+    valid: false
+  - file: invalid/create-consent.invalid-purpose.json
+    source: openapi
+    document: ../openapi/bff-v1.yaml
+    schema: CreateConsentRequest
+    valid: false
+  - file: invalid/create-score-computation.invalid-business-id.json
+    source: openapi
+    document: ../openapi/bff-v1.yaml
+    schema: CreateScoreComputationRequest
+    valid: false
+  - file: invalid/consent.invalid-status.json
+    source: openapi
+    document: ../openapi/bff-v1.yaml
+    schema: Consent
+    valid: false
+  - file: invalid/scoring-requested.missing-data.json
+    source: json-schema
+    document: ../events/scoring-requested-v1.schema.json
+    valid: false
+  - file: invalid/scoring-failed.invalid-event-type.json
+    source: json-schema
+    document: ../events/scoring-failed-v1.schema.json
+    valid: false
