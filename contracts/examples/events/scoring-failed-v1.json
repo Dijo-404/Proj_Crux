@@ -1,0 +1,19 @@
+{
+  "event_id": "evt_01J2X3CRUX000000000000003",
+  "event_type": "scoring.failed",
+  "event_version": 1,
+  "occurred_at": "2026-07-13T10:03:00Z",
+  "producer": "orchestrator",
+  "correlation_id": "req_01J2X3CRUX000000000000002",
+  "causation_id": "evt_01J2X3CRUX000000000000004",
+  "subject_id": "biz_01J2X3CRUX000000000000001",
+  "traceparent": null,
+  "data": {
+    "computation_id": "cmp_01J2X3CRUX000000000000002",
+    "business_id": "biz_01J2X3CRUX000000000000001",
+    "failure_code": "PROVIDER_TIMEOUT",
+    "safe_message": "Required data could not be retrieved in time.",
+    "retryable": true,
+    "failed_at": "2026-07-13T10:03:00Z"
+  }
+}

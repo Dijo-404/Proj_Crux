@@ -96,8 +96,8 @@ boundaries in code and database schemas.
 
 1. A client creates or refreshes consent through the BFF.
 2. The integration service retrieves provider data only within active consent.
-3. The client submits `POST /v1/scores/compute` with an idempotency key.
-4. The API returns `202 Accepted` and a job identifier.
+3. The client submits `POST /v1/score-computations` with an idempotency key.
+4. The API returns `202 Accepted` and a computation resource to poll.
 5. The orchestrator runs financial, industry, and fraud work in parallel.
 6. The explainability agent consumes those results and produces machine-readable
    factors before any natural-language rendering.

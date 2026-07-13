@@ -2,14 +2,15 @@
 
 ## Current state
 
-The repository currently contains architecture, collaboration guidance, and
-empty component boundaries. There is no application to start yet. Add real run
-commands to this document only when the corresponding bootstrap tooling is
-merged and verified.
+The repository currently contains architecture, collaboration guidance, empty
+component boundaries, and validated version 1 consent/scoring contracts. There
+is no application to start yet. Add real run commands to this document only when
+the corresponding bootstrap tooling is merged and verified.
 
 ## Prerequisites for repository work
 
 - Git 2.40 or newer
+- Python 3.12 or newer for contract validation
 - A Git hosting account with access to the repository
 - A text editor that respects `.editorconfig`
 
@@ -29,6 +30,14 @@ git status
 The copied `.env` is local and ignored by Git. Empty secret values are expected
 until a component needs them. External integrations must remain in `mock` or
 sandbox mode for local development.
+
+Validate the shared contracts:
+
+```bash
+python -m venv .venv
+.venv/bin/python -m pip install -r tests/contract/requirements.txt
+.venv/bin/python scripts/validate_contracts.py
+```
 
 ## Choose a workstream
 

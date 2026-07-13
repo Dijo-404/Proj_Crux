@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.crux.local/events/scoring-failed-v1.schema.json",
+  "title": "Scoring failed event v1",
+  "description": "Announces a terminal score-computation failure without sensitive details.",
+  "allOf": [
+    {
+      "$ref": "common-envelope-v1.schema.json"
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "scoring.failed"
+        },
+        "event_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "orchestrator"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "computation_id",
+            "business_id",
+            "failure_code",
+            "safe_message",
+            "retryable",
+            "failed_at"
+          ],
+          "properties": {
+            "computation_id": {
+              "type": "string",
+              "pattern": "^cmp_[A-Za-z0-9]{16,64}$"
+            },
+            "business_id": {
+              "type": "string",
+              "pattern": "^biz_[A-Za-z0-9]{16,64}$"
+            },
+            "failure_code": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{2,63}$"
+            },
+            "safe_message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 280
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "failed_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

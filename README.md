@@ -5,9 +5,9 @@ enterprises (MSMEs). It combines consented financial data, probabilistic scoring
 industry benchmarks, explainable risk signals, and a portable signed health
 credential for use by businesses and lenders.
 
-> **Project status:** day-zero architecture and repository scaffold. The source
-> applications and services have not been implemented yet, so there is not yet a
-> runnable local stack.
+> **Project status:** day-zero architecture, repository scaffold, and version 1
+> consent/scoring contracts. The source applications and services have not been
+> implemented yet, so there is not yet a runnable local stack.
 
 ## What we are building
 
@@ -74,6 +74,14 @@ organize files.
 5. Check the [definition of done](docs/development/definition-of-done.md) before
    requesting review.
 
+The first shared contract can be validated independently:
+
+```bash
+python -m venv .venv
+.venv/bin/python -m pip install -r tests/contract/requirements.txt
+.venv/bin/python scripts/validate_contracts.py
+```
+
 ## Collaboration rules at a glance
 
 - One concern and one primary component per branch.
@@ -95,6 +103,7 @@ early. Full instructions are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 - [Architecture overview](docs/architecture/system-overview.md)
 - [Repository and ownership boundaries](docs/architecture/repository-boundaries.md)
+- [BFF OpenAPI v1](contracts/openapi/bff-v1.yaml)
 - [API and event conventions](docs/api/conventions.md)
 - [Security baseline](docs/security/security-baseline.md)
 - [Decision records](docs/decisions/README.md)

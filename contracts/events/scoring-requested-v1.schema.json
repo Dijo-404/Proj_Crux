@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.crux.local/events/scoring-requested-v1.schema.json",
+  "title": "Scoring requested event v1",
+  "description": "Requests asynchronous computation of a financial-health score.",
+  "allOf": [
+    {
+      "$ref": "common-envelope-v1.schema.json"
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "scoring.requested"
+        },
+        "event_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "bff"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "computation_id",
+            "business_id",
+            "consent_id",
+            "requested_at"
+          ],
+          "properties": {
+            "computation_id": {
+              "type": "string",
+              "pattern": "^cmp_[A-Za-z0-9]{16,64}$"
+            },
+            "business_id": {
+              "type": "string",
+              "pattern": "^biz_[A-Za-z0-9]{16,64}$"
+            },
+            "consent_id": {
+              "type": "string",
+              "pattern": "^con_[A-Za-z0-9]{16,64}$"
+            },
+            "requested_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
