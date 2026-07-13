@@ -1,0 +1,50 @@
+name: Feature
+description: Propose a scoped product or engineering change
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: Keep one issue focused on one outcome and one primary component.
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome
+      description: What should a user or system be able to do?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Primary area
+      options:
+        - mobile
+        - dashboard
+        - backend service
+        - ML or scoring
+        - contracts
+        - infrastructure
+        - documentation
+        - security
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: |
+        - [ ] Observable result one
+        - [ ] Observable result two
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies and shared files
+      description: List contracts, migrations, providers, or other teams involved.
+  - type: textarea
+    id: non_goals
+    attributes:
+      label: Non-goals
+      description: What is deliberately outside this issue?

@@ -1,0 +1,20 @@
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.ico binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.pdf binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.zip binary
+
+*.lock -diff
+package-lock.json -diff
+pnpm-lock.yaml -diff
+yarn.lock -diff
+pubspec.lock -diff
