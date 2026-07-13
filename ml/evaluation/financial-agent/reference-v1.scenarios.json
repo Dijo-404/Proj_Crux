@@ -1,0 +1,142 @@
+{
+  "schema_version": "1.0.0",
+  "evaluation_time": "2026-07-13T12:00:00Z",
+  "warm_p95_budget_ms": 200,
+  "scenarios": [
+    {
+      "name": "complete_strong_business",
+      "features": {
+        "liquidity_ratio": 2.2,
+        "cashflow_coverage_ratio": 1.6,
+        "cashflow_volatility": 0.12,
+        "emi_burden_ratio": 0.12,
+        "gst_on_time_ratio": 1.0,
+        "revenue_trend": 0.18,
+        "account_history_months": 48,
+        "bounced_payment_ratio": 0.0
+      },
+      "expected": {
+        "status": 200,
+        "health_band": "strong",
+        "overall_min": 80,
+        "overall_max": 100,
+        "maximum_interval_width": 12,
+        "warnings": []
+      }
+    },
+    {
+      "name": "complete_stressed_business",
+      "features": {
+        "liquidity_ratio": 0.15,
+        "cashflow_coverage_ratio": 0.65,
+        "cashflow_volatility": 1.4,
+        "emi_burden_ratio": 0.58,
+        "gst_on_time_ratio": 0.25,
+        "revenue_trend": -0.18,
+        "account_history_months": 3,
+        "bounced_payment_ratio": 0.18
+      },
+      "expected": {
+        "status": 200,
+        "health_band": "critical",
+        "overall_min": 0,
+        "overall_max": 40,
+        "maximum_interval_width": 12,
+        "warnings": []
+      }
+    },
+    {
+      "name": "sparse_but_supported",
+      "features": {
+        "liquidity_ratio": 1.4,
+        "cashflow_coverage_ratio": 1.1,
+        "cashflow_volatility": 0.6,
+        "emi_burden_ratio": 0.35,
+        "gst_on_time_ratio": null,
+        "revenue_trend": null,
+        "account_history_months": null,
+        "bounced_payment_ratio": null
+      },
+      "expected": {
+        "status": 200,
+        "overall_min": 40,
+        "overall_max": 75,
+        "minimum_interval_width": 25,
+        "warnings": ["PARTIAL_FEATURE_SET", "WIDE_UNCERTAINTY"]
+      }
+    },
+    {
+      "name": "insufficient_feature_coverage",
+      "features": {
+        "liquidity_ratio": 1.0,
+        "cashflow_coverage_ratio": null,
+        "cashflow_volatility": null,
+        "emi_burden_ratio": null,
+        "gst_on_time_ratio": null,
+        "revenue_trend": null,
+        "account_history_months": null,
+        "bounced_payment_ratio": null
+      },
+      "expected": {
+        "status": 422,
+        "code": "INSUFFICIENT_FEATURE_COVERAGE"
+      }
+    },
+    {
+      "name": "expired_consent",
+      "features": {
+        "liquidity_ratio": 1.8,
+        "cashflow_coverage_ratio": 1.35,
+        "cashflow_volatility": 0.25,
+        "emi_burden_ratio": 0.2,
+        "gst_on_time_ratio": 0.95,
+        "revenue_trend": 0.12,
+        "account_history_months": 36,
+        "bounced_payment_ratio": 0.02
+      },
+      "consent": {
+        "status": "expired",
+        "expires_offset_minutes": -1
+      },
+      "expected": {
+        "status": 422,
+        "code": "CONSENT_EXPIRED"
+      }
+    },
+    {
+      "name": "stale_financial_source",
+      "features": {
+        "liquidity_ratio": 1.8,
+        "cashflow_coverage_ratio": 1.35,
+        "cashflow_volatility": 0.25,
+        "emi_burden_ratio": 0.2,
+        "gst_on_time_ratio": 0.95,
+        "revenue_trend": 0.12,
+        "account_history_months": 36,
+        "bounced_payment_ratio": 0.02
+      },
+      "source_age_days": 91,
+      "expected": {
+        "status": 422,
+        "code": "INSUFFICIENT_FRESH_DATA"
+      }
+    },
+    {
+      "name": "numeric_string_rejected",
+      "features": {
+        "liquidity_ratio": "1.8",
+        "cashflow_coverage_ratio": 1.35,
+        "cashflow_volatility": 0.25,
+        "emi_burden_ratio": 0.2,
+        "gst_on_time_ratio": 0.95,
+        "revenue_trend": 0.12,
+        "account_history_months": 36,
+        "bounced_payment_ratio": 0.02
+      },
+      "expected": {
+        "status": 422,
+        "code": "VALIDATION_FAILED"
+      }
+    }
+  ]
+}

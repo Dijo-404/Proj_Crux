@@ -50,6 +50,21 @@ examples:
     document: ../openapi/bff-v1.yaml
     schema: CreateScoreComputationRequest
     valid: false
+  - file: ml/financial-inference.request.json
+    source: openapi
+    document: ../openapi/financial-agent-v1.yaml
+    schema: FinancialInferenceRequest
+    valid: true
+  - file: ml/financial-inference.response.json
+    source: openapi
+    document: ../openapi/financial-agent-v1.yaml
+    schema: FinancialAgentResult
+    valid: true
+  - file: invalid/financial-inference.numeric-string.json
+    source: openapi
+    document: ../openapi/financial-agent-v1.yaml
+    schema: FinancialInferenceRequest
+    valid: false
   - file: events/scoring-requested-v1.json
     source: json-schema
     document: ../events/scoring-requested-v1.schema.json

@@ -993,20 +993,6 @@ components:
         code:
           type: string
           pattern: "^[A-Z][A-Z0-9_]{2,63}$"
-          description: Clients must handle unknown future codes with a safe fallback.
-          x-known-values:
-            - MALFORMED_REQUEST
-            - UNAUTHENTICATED
-            - ACCESS_DENIED
-            - RESOURCE_NOT_FOUND
-            - VALIDATION_FAILED
-            - IDEMPOTENCY_KEY_REUSED
-            - CONSENT_NOT_ACTIVE
-            - CONSENT_EXPIRED
-            - CONSENT_REVOKED
-            - COMPUTATION_ALREADY_ACTIVE
-            - RATE_LIMITED
-            - INTERNAL_ERROR
         title:
           type: string
           minLength: 1
@@ -1273,6 +1259,20 @@ components:
         code:
           type: string
           pattern: "^[A-Z][A-Z0-9_]{2,63}$"
+          description: Clients must handle unknown future codes with a safe fallback.
+          x-known-values:
+            - MALFORMED_REQUEST
+            - UNAUTHENTICATED
+            - ACCESS_DENIED
+            - RESOURCE_NOT_FOUND
+            - VALIDATION_FAILED
+            - IDEMPOTENCY_KEY_REUSED
+            - CONSENT_NOT_ACTIVE
+            - CONSENT_EXPIRED
+            - CONSENT_REVOKED
+            - COMPUTATION_ALREADY_ACTIVE
+            - RATE_LIMITED
+            - INTERNAL_ERROR
         detail:
           type:
             - string
