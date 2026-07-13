@@ -1,0 +1,9 @@
+{
+  "id": "con_01J2X3CRUX000000000000001",
+  "business_id": "biz_01J2X3CRUX000000000000001",
+  "status": "not_a_valid_status",
+  "purpose": "financial_health_scoring",
+  "scopes": ["account_transactions"],
+  "requested_duration_days": 30,
+  "created_at": "2026-07-13T10:00:00Z"
+}

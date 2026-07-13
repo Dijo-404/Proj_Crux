@@ -1,0 +1,193 @@
+:root {
+  /* Editorial Data Analysis Vibe (Warm beige, muted colors) */
+  --bg-primary: #ebe8e1;
+  --bg-card: #e5e2db;
+  
+  --text-primary: #2d2d2d;
+  --text-secondary: #6e6e6e;
+  
+  /* Data visualization colors */
+  --accent-red: #c95c54;
+  --accent-green: #46b29d;
+  --accent-orange: #d89950;
+  --accent-yellow: #e4c478;
+  --accent-grey: #a0a0a0;
+  
+  --border-subtle: rgba(0, 0, 0, 0.06);
+  --border-strong: rgba(0, 0, 0, 0.15);
+  
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 9999px;
+  
+  /* Soft neumorphic shadows */
+  --shadow-card: 4px 4px 15px rgba(0, 0, 0, 0.05), -4px -4px 15px rgba(255, 255, 255, 0.5);
+  --shadow-hover: 6px 6px 20px rgba(0, 0, 0, 0.08), -6px -6px 20px rgba(255, 255, 255, 0.7);
+  --shadow-inset: inset 2px 2px 6px rgba(0, 0, 0, 0.06), inset -2px -2px 6px rgba(255, 255, 255, 0.6);
+}
+
+[data-theme='dark'] {
+  --bg-primary: #121212;
+  --bg-card: #1e1e1e;
+  
+  --text-primary: #e0e0e0;
+  --text-secondary: #9e9e9e;
+  
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  
+  /* Inverted subtle shadows for dark mode */
+  --shadow-card: 4px 4px 15px rgba(0, 0, 0, 0.5), -4px -4px 15px rgba(255, 255, 255, 0.03);
+  --shadow-hover: 6px 6px 20px rgba(0, 0, 0, 0.7), -6px -6px 20px rgba(255, 255, 255, 0.05);
+  --shadow-inset: inset 2px 2px 6px rgba(0, 0, 0, 0.4), inset -2px -2px 6px rgba(255, 255, 255, 0.03);
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-geist-sans), sans-serif;
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  /* Very subtle grain or solid color. Let's use solid for clean data look */
+  background-image: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Base Card Style */
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  border: 1px solid rgba(255,255,255,0.4);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+/* Headers */
+h1, h2, h3, h4, h5, h6 {
+  margin-top: 0;
+  font-family: var(--font-serif), serif;
+  color: var(--text-primary);
+  font-weight: 400;
+}
+
+h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  margin-bottom: 1rem;
+}
+
+h3 {
+  font-size: 1.1rem;
+  font-family: var(--font-geist-sans), sans-serif;
+  font-weight: 600;
+}
+
+/* Base elements */
+a {
+  color: var(--text-primary);
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+a:hover {
+  opacity: 0.7;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  outline: none;
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-inset);
+  color: var(--text-primary);
+}
+
+.badge-risk-high {
+  background: rgba(201, 92, 84, 0.15);
+  color: var(--accent-red);
+}
+
+.badge-risk-medium {
+  background: rgba(216, 153, 80, 0.15);
+  color: var(--accent-orange);
+}
+
+.badge-risk-low {
+  background: rgba(70, 178, 157, 0.15);
+  color: var(--accent-green);
+}
+
+/* Animations for Editorial Vibe */
+@keyframes fadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes progressFill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes rotateIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.9) rotate(-15deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+/* Skeleton Loading */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--border-subtle) 25%,
+    var(--bg-primary) 50%,
+    var(--border-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-sm);
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
