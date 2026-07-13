@@ -17,6 +17,7 @@ below take precedence over alternatives in `initial-doc.md`.
 ### App and service developers
 
 - [System overview](architecture/system-overview.md)
+- [BFF OpenAPI v1](../contracts/openapi/bff-v1.yaml)
 - [API and event conventions](api/conventions.md)
 - [Local setup](development/getting-started.md)
 - [Security baseline](security/security-baseline.md)

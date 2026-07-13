@@ -1,0 +1,1288 @@
+openapi: 3.1.0
+info:
+  title: Crux BFF API
+  version: 1.0.0
+  summary: Client-facing contract for the first Crux vertical slice.
+  description: |
+    Versioned API used by the MSME mobile app and lender dashboard for consent,
+    asynchronous score computation, and score retrieval.
+
+    All examples are synthetic. Mutating requests require an idempotency key.
+    Clients must retain the returned resource identifiers and must not derive
+    authorization or business meaning from identifier contents.
+servers:
+  - url: http://localhost:8000
+    description: Planned local BFF
+tags:
+  - name: Consents
+    description: Purpose-bound permission to collect and process business data.
+  - name: Score computations
+    description: Asynchronous jobs that produce immutable financial-health scores.
+  - name: Scores
+    description: Versioned financial-health score results and history.
+security:
+  - bearerAuth: []
+paths:
+  /v1/consents:
+    post:
+      operationId: createConsent
+      tags:
+        - Consents
+      summary: Create a consent request
+      description: |
+        Creates a purpose-bound consent request for a business. Repeating the
+        request with the same idempotency key returns the original resource and
+        does not initiate a second provider flow.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/RequestId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateConsentRequest"
+            examples:
+              financialHealth:
+                summary: Consent for the first score
+                value:
+                  business_id: biz_01J2X3CRUX000000000000001
+                  purpose: financial_health_scoring
+                  scopes:
+                    - account_transactions
+                    - gst_returns
+                    - loan_accounts
+                  requested_duration_days: 30
+      responses:
+        "201":
+          description: Consent request created.
+          headers:
+            Location:
+              description: URI of the consent resource.
+              schema:
+                type: string
+            X-Request-ID:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Consent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /v1/consents/{consent_id}:
+    get:
+      operationId: getConsent
+      tags:
+        - Consents
+      summary: Get consent status
+      parameters:
+        - $ref: "#/components/parameters/ConsentId"
+        - $ref: "#/components/parameters/RequestId"
+      responses:
+        "200":
+          description: Current consent resource.
+          headers:
+            X-Request-ID:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Consent"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /v1/consents/{consent_id}/revocations:
+    post:
+      operationId: revokeConsent
+      tags:
+        - Consents
+      summary: Revoke a consent
+      description: |
+        Creates the revocation record for a consent. Repeated calls with the same
+        idempotency key return the original revocation. Revocation prevents new
+        collection and score computations; retention actions are handled by the
+        owning services according to policy.
+      parameters:
+        - $ref: "#/components/parameters/ConsentId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/RequestId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateConsentRevocationRequest"
+      responses:
+        "201":
+          description: Consent revocation created.
+          headers:
+            Location:
+              description: URI of the revocation resource.
+              schema:
+                type: string
+            X-Request-ID:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsentRevocation"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /v1/consent-revocations/{revocation_id}:
+    get:
+      operationId: getConsentRevocation
+      tags:
+        - Consents
+      summary: Get a consent revocation
+      parameters:
+        - $ref: "#/components/parameters/ConsentRevocationId"
+        - $ref: "#/components/parameters/RequestId"
+      responses:
+        "200":
+          description: Consent revocation resource.
+          headers:
+            X-Request-ID:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsentRevocation"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /v1/score-computations:
+    post:
+      operationId: createScoreComputation
+      tags:
+        - Score computations
+      summary: Submit a score computation
+      description: |
+        Accepts a score request after validating authorization and active consent.
+        Processing continues asynchronously. Repeating an identical request with
+        the same idempotency key returns the original computation resource.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/RequestId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateScoreComputationRequest"
+            examples:
+              firstScore:
+                value:
+                  business_id: biz_01J2X3CRUX000000000000001
+                  consent_id: con_01J2X3CRUX000000000000001
+      responses:
+        "202":
+          description: Score computation accepted or previously accepted.
+          headers:
+            Location:
+              description: URI to poll for computation status.
+              schema:
+                type: string
+            Retry-After:
+              description: Suggested minimum number of seconds before polling.
+              schema:
+                type: integer
+                minimum: 1
+            X-Request-ID:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScoreComputation"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /v1/score-computations/{computation_id}:
+    get:
+      operationId: getScoreComputation
+      tags:
+        - Score computations
+      summary: Get score computation status
+      parameters:
+        - $ref: "#/components/parameters/ComputationId"
+        - $ref: "#/components/parameters/RequestId"
+      responses:
+        "200":
+          description: Current computation state.
+          headers:
+            Retry-After:
+              description: Present for non-terminal states; seconds before polling.
+              schema:
+                type: integer
+                minimum: 1
+            X-Request-ID:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScoreComputation"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /v1/scores/{score_id}:
+    get:
+      operationId: getScore
+      tags:
+        - Scores
+      summary: Get a financial-health score
+      description: Returns one immutable, versioned score result.
+      parameters:
+        - $ref: "#/components/parameters/ScoreId"
+        - $ref: "#/components/parameters/RequestId"
+      responses:
+        "200":
+          description: Financial-health score.
+          headers:
+            X-Request-ID:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinancialHealthScore"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /v1/businesses/{business_id}/scores:
+    get:
+      operationId: listBusinessScores
+      tags:
+        - Scores
+      summary: List scores for a business
+      description: Returns newest scores first using opaque cursor pagination.
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/PageLimit"
+        - $ref: "#/components/parameters/RequestId"
+      responses:
+        "200":
+          description: Page of financial-health scores.
+          headers:
+            X-Request-ID:
+              $ref: "#/components/headers/RequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinancialHealthScorePage"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Short-lived access token issued by the Crux auth service.
+  headers:
+    RequestId:
+      description: Request correlation identifier assigned or accepted by the gateway.
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 128
+  parameters:
+    RequestId:
+      name: X-Request-ID
+      in: header
+      required: false
+      description: Optional client correlation value; the server always returns one.
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 128
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: |
+        Unique key for this logical command. A key reused with a different request
+        body returns `409 Conflict`.
+      schema:
+        type: string
+        minLength: 16
+        maxLength: 128
+        pattern: "^[A-Za-z0-9._:-]+$"
+    ConsentId:
+      name: consent_id
+      in: path
+      required: true
+      schema:
+        $ref: "#/components/schemas/ConsentId"
+    ConsentRevocationId:
+      name: revocation_id
+      in: path
+      required: true
+      schema:
+        $ref: "#/components/schemas/ConsentRevocationId"
+    ComputationId:
+      name: computation_id
+      in: path
+      required: true
+      schema:
+        $ref: "#/components/schemas/ComputationId"
+    ScoreId:
+      name: score_id
+      in: path
+      required: true
+      schema:
+        $ref: "#/components/schemas/ScoreId"
+    BusinessId:
+      name: business_id
+      in: path
+      required: true
+      schema:
+        $ref: "#/components/schemas/BusinessId"
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Opaque cursor returned by the previous page.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 512
+    PageLimit:
+      name: limit
+      in: query
+      required: false
+      description: Maximum number of scores to return.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+  responses:
+    BadRequest:
+      description: Malformed request or header.
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Unauthorized:
+      description: Authentication is missing, expired, or invalid.
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Forbidden:
+      description: Authenticated caller is not authorized for this resource.
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    NotFound:
+      description: Resource not found or not visible to the caller.
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Conflict:
+      description: Request conflicts with current resource or idempotency state.
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    UnprocessableEntity:
+      description: Request is syntactically valid but fails field validation.
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    TooManyRequests:
+      description: Rate limit exceeded.
+      headers:
+        Retry-After:
+          description: Seconds until the caller should retry.
+          schema:
+            type: integer
+            minimum: 1
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+  schemas:
+    BusinessId:
+      type: string
+      pattern: "^biz_[A-Za-z0-9]{16,64}$"
+      examples:
+        - biz_01J2X3CRUX000000000000001
+    ConsentId:
+      type: string
+      pattern: "^con_[A-Za-z0-9]{16,64}$"
+      examples:
+        - con_01J2X3CRUX000000000000001
+    ConsentRevocationId:
+      type: string
+      pattern: "^rev_[A-Za-z0-9]{16,64}$"
+      examples:
+        - rev_01J2X3CRUX000000000000001
+    ComputationId:
+      type: string
+      pattern: "^cmp_[A-Za-z0-9]{16,64}$"
+      examples:
+        - cmp_01J2X3CRUX000000000000001
+    ScoreId:
+      type: string
+      pattern: "^scr_[A-Za-z0-9]{16,64}$"
+      examples:
+        - scr_01J2X3CRUX000000000000001
+    ConsentPurpose:
+      type: string
+      enum:
+        - financial_health_scoring
+    ConsentScope:
+      type: string
+      enum:
+        - account_transactions
+        - gst_returns
+        - loan_accounts
+        - identity_verification
+    ConsentStatus:
+      type: string
+      enum:
+        - pending
+        - active
+        - rejected
+        - expired
+        - revoked
+    CreateConsentRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - business_id
+        - purpose
+        - scopes
+        - requested_duration_days
+      properties:
+        business_id:
+          $ref: "#/components/schemas/BusinessId"
+        purpose:
+          $ref: "#/components/schemas/ConsentPurpose"
+        scopes:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/ConsentScope"
+        requested_duration_days:
+          type: integer
+          minimum: 1
+          maximum: 90
+    Consent:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - business_id
+        - purpose
+        - scopes
+        - status
+        - provider
+        - created_at
+        - granted_at
+        - expires_at
+        - revoked_at
+      properties:
+        id:
+          $ref: "#/components/schemas/ConsentId"
+        business_id:
+          $ref: "#/components/schemas/BusinessId"
+        purpose:
+          $ref: "#/components/schemas/ConsentPurpose"
+        scopes:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/ConsentScope"
+        status:
+          $ref: "#/components/schemas/ConsentStatus"
+        provider:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: Configured adapter identifier, not a secret provider reference.
+        created_at:
+          type: string
+          format: date-time
+        granted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        expires_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        revoked_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+    ConsentRevocationReason:
+      type: string
+      enum:
+        - user_requested
+        - purpose_completed
+        - suspected_compromise
+        - account_closed
+    CreateConsentRevocationRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - reason
+      properties:
+        reason:
+          $ref: "#/components/schemas/ConsentRevocationReason"
+        note:
+          type:
+            - string
+            - "null"
+          maxLength: 280
+          description: Optional non-sensitive note; never include identity or financial data.
+    ConsentRevocation:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - consent_id
+        - business_id
+        - reason
+        - revoked_at
+      properties:
+        id:
+          $ref: "#/components/schemas/ConsentRevocationId"
+        consent_id:
+          $ref: "#/components/schemas/ConsentId"
+        business_id:
+          $ref: "#/components/schemas/BusinessId"
+        reason:
+          $ref: "#/components/schemas/ConsentRevocationReason"
+        revoked_at:
+          type: string
+          format: date-time
+    CreateScoreComputationRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - business_id
+        - consent_id
+      properties:
+        business_id:
+          $ref: "#/components/schemas/BusinessId"
+        consent_id:
+          $ref: "#/components/schemas/ConsentId"
+    ScoreComputationStatus:
+      type: string
+      enum:
+        - queued
+        - running
+        - succeeded
+        - failed
+        - cancelled
+    ScoreComputationStage:
+      type: string
+      enum:
+        - queued
+        - data_collection
+        - data_validation
+        - financial_scoring
+        - industry_benchmark
+        - fraud_analysis
+        - explanation
+        - finalization
+        - completed
+        - failed
+        - cancelled
+    ComputationProgress:
+      type: object
+      additionalProperties: false
+      required:
+        - stage
+        - percent
+      properties:
+        stage:
+          $ref: "#/components/schemas/ScoreComputationStage"
+        percent:
+          type: integer
+          minimum: 0
+          maximum: 100
+    JobFailure:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - message
+        - retryable
+      properties:
+        code:
+          type: string
+          pattern: "^[A-Z][A-Z0-9_]{2,63}$"
+        message:
+          type: string
+          minLength: 1
+          maxLength: 280
+          description: Safe user-facing message without provider or internal details.
+        retryable:
+          type: boolean
+    ScoreComputationLinks:
+      type: object
+      additionalProperties: false
+      required:
+        - self
+        - score
+      properties:
+        self:
+          type: string
+          pattern: "^/v1/score-computations/"
+        score:
+          type:
+            - string
+            - "null"
+          pattern: "^/v1/scores/"
+    ScoreComputation:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - business_id
+        - consent_id
+        - status
+        - submitted_at
+        - started_at
+        - completed_at
+        - progress
+        - score_id
+        - failure
+        - links
+      properties:
+        id:
+          $ref: "#/components/schemas/ComputationId"
+        business_id:
+          $ref: "#/components/schemas/BusinessId"
+        consent_id:
+          $ref: "#/components/schemas/ConsentId"
+        status:
+          $ref: "#/components/schemas/ScoreComputationStatus"
+        submitted_at:
+          type: string
+          format: date-time
+        started_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        completed_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        progress:
+          $ref: "#/components/schemas/ComputationProgress"
+        score_id:
+          oneOf:
+            - $ref: "#/components/schemas/ScoreId"
+            - type: "null"
+        failure:
+          oneOf:
+            - $ref: "#/components/schemas/JobFailure"
+            - type: "null"
+        links:
+          $ref: "#/components/schemas/ScoreComputationLinks"
+      allOf:
+        - if:
+            properties:
+              status:
+                const: queued
+          then:
+            properties:
+              started_at:
+                type: "null"
+              completed_at:
+                type: "null"
+              score_id:
+                type: "null"
+              failure:
+                type: "null"
+              progress:
+                properties:
+                  stage:
+                    const: queued
+                  percent:
+                    const: 0
+              links:
+                properties:
+                  score:
+                    type: "null"
+        - if:
+            properties:
+              status:
+                const: running
+          then:
+            properties:
+              started_at:
+                type: string
+                format: date-time
+              completed_at:
+                type: "null"
+              score_id:
+                type: "null"
+              failure:
+                type: "null"
+              progress:
+                properties:
+                  stage:
+                    enum:
+                      - data_collection
+                      - data_validation
+                      - financial_scoring
+                      - industry_benchmark
+                      - fraud_analysis
+                      - explanation
+                      - finalization
+                  percent:
+                    minimum: 1
+                    maximum: 99
+              links:
+                properties:
+                  score:
+                    type: "null"
+        - if:
+            properties:
+              status:
+                const: succeeded
+          then:
+            properties:
+              completed_at:
+                type: string
+                format: date-time
+              score_id:
+                $ref: "#/components/schemas/ScoreId"
+              failure:
+                type: "null"
+              progress:
+                properties:
+                  stage:
+                    const: completed
+                  percent:
+                    const: 100
+              links:
+                properties:
+                  score:
+                    type: string
+                    pattern: "^/v1/scores/"
+        - if:
+            properties:
+              status:
+                const: failed
+          then:
+            properties:
+              completed_at:
+                type: string
+                format: date-time
+              score_id:
+                type: "null"
+              failure:
+                $ref: "#/components/schemas/JobFailure"
+              progress:
+                properties:
+                  stage:
+                    const: failed
+              links:
+                properties:
+                  score:
+                    type: "null"
+        - if:
+            properties:
+              status:
+                const: cancelled
+          then:
+            properties:
+              completed_at:
+                type: string
+                format: date-time
+              score_id:
+                type: "null"
+              failure:
+                type: "null"
+              progress:
+                properties:
+                  stage:
+                    const: cancelled
+              links:
+                properties:
+                  score:
+                    type: "null"
+    ScoreMeasure:
+      type: object
+      additionalProperties: false
+      required:
+        - value
+        - lower_bound
+        - upper_bound
+      properties:
+        value:
+          type: number
+          minimum: 0
+          maximum: 100
+        lower_bound:
+          type: number
+          minimum: 0
+          maximum: 100
+        upper_bound:
+          type: number
+          minimum: 0
+          maximum: 100
+      description: Lower bound must not exceed value; value must not exceed upper bound.
+    ScoreComponentCode:
+      type: string
+      enum:
+        - liquidity
+        - cashflow_stability
+        - debt_capacity
+        - compliance
+    ScoreComponent:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - label
+        - measure
+        - weight
+      properties:
+        code:
+          $ref: "#/components/schemas/ScoreComponentCode"
+        label:
+          type: string
+          minLength: 1
+          maxLength: 80
+        measure:
+          $ref: "#/components/schemas/ScoreMeasure"
+        weight:
+          type: number
+          minimum: 0
+          maximum: 1
+    MissingInput:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - impact
+      properties:
+        code:
+          type: string
+          pattern: "^[a-z][a-z0-9_]{2,63}$"
+        impact:
+          type: string
+          enum:
+            - low
+            - medium
+            - high
+    ScoreUncertainty:
+      type: object
+      additionalProperties: false
+      required:
+        - method
+        - data_quality
+        - missing_inputs
+      properties:
+        method:
+          type: string
+          minLength: 1
+          maxLength: 80
+        data_quality:
+          type: number
+          minimum: 0
+          maximum: 1
+        missing_inputs:
+          type: array
+          items:
+            $ref: "#/components/schemas/MissingInput"
+    ScoreFactor:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - title
+        - effect
+        - impact
+        - evidence_codes
+      properties:
+        code:
+          type: string
+          pattern: "^[A-Z][A-Z0-9_]{2,63}$"
+          description: Clients must handle unknown future codes with a safe fallback.
+          x-known-values:
+            - MALFORMED_REQUEST
+            - UNAUTHENTICATED
+            - ACCESS_DENIED
+            - RESOURCE_NOT_FOUND
+            - VALIDATION_FAILED
+            - IDEMPOTENCY_KEY_REUSED
+            - CONSENT_NOT_ACTIVE
+            - CONSENT_EXPIRED
+            - CONSENT_REVOKED
+            - COMPUTATION_ALREADY_ACTIVE
+            - RATE_LIMITED
+            - INTERNAL_ERROR
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        effect:
+          type: string
+          enum:
+            - positive
+            - negative
+            - neutral
+        impact:
+          type: number
+          minimum: -1
+          maximum: 1
+          description: Relative model impact; not a direct number of score points.
+        evidence_codes:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+            pattern: "^[A-Z][A-Z0-9_]{2,63}$"
+    ScoreExplanation:
+      type: object
+      additionalProperties: false
+      required:
+        - summary
+        - strengths
+        - weaknesses
+        - risk_drivers
+      properties:
+        summary:
+          type: string
+          minLength: 1
+          maxLength: 600
+          description: Plain-language rendering grounded in the factor arrays.
+        strengths:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScoreFactor"
+        weaknesses:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScoreFactor"
+        risk_drivers:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScoreFactor"
+    Benchmark:
+      type: object
+      additionalProperties: false
+      required:
+        - sector_code
+        - cohort_size
+        - percentile
+        - data_version
+        - as_of
+      properties:
+        sector_code:
+          type: string
+          minLength: 2
+          maxLength: 32
+        cohort_size:
+          type: integer
+          minimum: 0
+        percentile:
+          type: number
+          minimum: 0
+          maximum: 100
+        data_version:
+          type: string
+          minLength: 1
+          maxLength: 64
+        as_of:
+          type: string
+          format: date
+    FraudSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - signal_count
+        - maximum_severity
+        - review_recommended
+      properties:
+        signal_count:
+          type: integer
+          minimum: 0
+        maximum_severity:
+          type: string
+          enum:
+            - none
+            - low
+            - medium
+            - high
+            - critical
+        review_recommended:
+          type: boolean
+    DataSourceFreshness:
+      type: object
+      additionalProperties: false
+      required:
+        - source
+        - status
+        - as_of
+      properties:
+        source:
+          type: string
+          enum:
+            - account_aggregator
+            - gst
+            - loan_accounts
+            - identity_verification
+        status:
+          type: string
+          enum:
+            - available
+            - partial
+            - missing
+            - stale
+        as_of:
+          type:
+            - string
+            - "null"
+          format: date-time
+    ScoreProvenance:
+      type: object
+      additionalProperties: false
+      required:
+        - model_name
+        - model_version
+        - feature_schema_version
+        - contract_version
+      properties:
+        model_name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        model_version:
+          type: string
+          minLength: 1
+          maxLength: 64
+        feature_schema_version:
+          type: string
+          minLength: 1
+          maxLength: 64
+        contract_version:
+          type: string
+          const: 1.0.0
+    HealthBand:
+      type: string
+      enum:
+        - critical
+        - watch
+        - stable
+        - strong
+      description: Product health band, not a credit approval or denial.
+    FinancialHealthScore:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - business_id
+        - computed_at
+        - valid_until
+        - overall
+        - health_band
+        - components
+        - uncertainty
+        - explanation
+        - benchmark
+        - fraud_summary
+        - data_sources
+        - provenance
+      properties:
+        id:
+          $ref: "#/components/schemas/ScoreId"
+        business_id:
+          $ref: "#/components/schemas/BusinessId"
+        computed_at:
+          type: string
+          format: date-time
+        valid_until:
+          type: string
+          format: date-time
+          description: Scores become stale and must be recomputed after this time.
+        overall:
+          $ref: "#/components/schemas/ScoreMeasure"
+        health_band:
+          $ref: "#/components/schemas/HealthBand"
+        components:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/ScoreComponent"
+        uncertainty:
+          $ref: "#/components/schemas/ScoreUncertainty"
+        explanation:
+          $ref: "#/components/schemas/ScoreExplanation"
+        benchmark:
+          oneOf:
+            - $ref: "#/components/schemas/Benchmark"
+            - type: "null"
+        fraud_summary:
+          $ref: "#/components/schemas/FraudSummary"
+        data_sources:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/DataSourceFreshness"
+        provenance:
+          $ref: "#/components/schemas/ScoreProvenance"
+    FinancialHealthScorePage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/FinancialHealthScore"
+        next_cursor:
+          type:
+            - string
+            - "null"
+          maxLength: 512
+    FieldViolation:
+      type: object
+      additionalProperties: false
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+          minLength: 1
+          maxLength: 160
+        message:
+          type: string
+          minLength: 1
+          maxLength: 280
+    Problem:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - title
+        - status
+        - code
+        - request_id
+      properties:
+        type:
+          type: string
+          format: uri
+          default: about:blank
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        code:
+          type: string
+          pattern: "^[A-Z][A-Z0-9_]{2,63}$"
+        detail:
+          type:
+            - string
+            - "null"
+          maxLength: 600
+        request_id:
+          type: string
+          minLength: 8
+          maxLength: 128
+        errors:
+          type: array
+          items:
+            $ref: "#/components/schemas/FieldViolation"

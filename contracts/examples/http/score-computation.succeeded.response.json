@@ -1,0 +1,19 @@
+{
+  "id": "cmp_01J2X3CRUX000000000000001",
+  "business_id": "biz_01J2X3CRUX000000000000001",
+  "consent_id": "con_01J2X3CRUX000000000000001",
+  "status": "succeeded",
+  "submitted_at": "2026-07-13T10:02:00Z",
+  "started_at": "2026-07-13T10:02:02Z",
+  "completed_at": "2026-07-13T10:02:18Z",
+  "progress": {
+    "stage": "completed",
+    "percent": 100
+  },
+  "score_id": "scr_01J2X3CRUX000000000000001",
+  "failure": null,
+  "links": {
+    "self": "/v1/score-computations/cmp_01J2X3CRUX000000000000001",
+    "score": "/v1/scores/scr_01J2X3CRUX000000000000001"
+  }
+}
