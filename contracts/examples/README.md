@@ -3,6 +3,7 @@
 Small synthetic payloads used by documentation and automated contract tests.
 
 - `http/` contains valid BFF request and response payloads.
+- `ml/` contains valid internal financial-agent payloads.
 - `events/` contains valid NATS event payloads.
 - `invalid/` contains payloads that must fail their declared schema.
 - `manifest.yaml` maps every example to its schema and expected validity.

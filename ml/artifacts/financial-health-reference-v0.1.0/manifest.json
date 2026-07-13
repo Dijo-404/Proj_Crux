@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "model_name": "crux_financial_health_reference",
+  "model_version": "0.1.0",
+  "status": "reference_only",
+  "artifact_type": "deterministic_code_specification",
+  "artifact_digest": "sha256:d9ea74e733683550cf37588799df95513f7f27c066edefa09c311a04fca76f59",
+  "implementation": "services/financial-agent/src/crux_financial_agent/scorer.py",
+  "feature_schema_version": "1.0.0",
+  "preprocessing_version": "reference-preprocessing-v1",
+  "uncertainty_method": "prior_shrinkage_reference_v1",
+  "policy_version": "financial-inference-policy-v1",
+  "component_weights": {
+    "liquidity": 0.3,
+    "cashflow_stability": 0.3,
+    "debt_capacity": 0.25,
+    "compliance": 0.15
+  },
+  "health_band_thresholds": {
+    "critical_below": 40,
+    "watch_below": 60,
+    "stable_below": 80,
+    "strong_at_or_above": 80
+  },
+  "training_dataset": null,
+  "trained_model_artifact": null,
+  "evaluation_scenarios": "ml/evaluation/financial-agent/reference-v1.scenarios.json",
+  "model_card": "ml/artifacts/financial-health-reference-v0.1.0/model-card.md"
+}

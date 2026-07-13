@@ -6,7 +6,10 @@ versions.
 
 ## Unreleased
 
-No changes yet.
+- Added the internal financial-agent v1 inference contract and synthetic
+  positive/negative fixtures.
+- Fixed HTTP problem-code hints that were incorrectly attached to score-factor
+  codes.
 
 ## 1.0.0 — 2026-07-13
 

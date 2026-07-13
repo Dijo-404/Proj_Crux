@@ -5,9 +5,9 @@ enterprises (MSMEs). It combines consented financial data, probabilistic scoring
 industry benchmarks, explainable risk signals, and a portable signed health
 credential for use by businesses and lenders.
 
-> **Project status:** day-zero architecture, repository scaffold, and version 1
-> consent/scoring contracts. The source applications and services have not been
-> implemented yet, so there is not yet a runnable local stack.
+> **Project status:** architecture, version 1 consent/scoring contracts, and a
+> guarded financial-agent engineering baseline are implemented. The full
+> application stack and a validated trained scoring model do not exist yet.
 
 ## What we are building
 
@@ -82,6 +82,16 @@ python -m venv .venv
 .venv/bin/python scripts/validate_contracts.py
 ```
 
+The financial-agent reference service and ML release harness can also be run
+independently:
+
+```bash
+cd services/financial-agent
+uv sync --locked --all-extras
+uv run pytest -q
+uv run python ../../ml/evaluation/financial-agent/run_reference_harness.py
+```
+
 ## Collaboration rules at a glance
 
 - One concern and one primary component per branch.
@@ -104,6 +114,9 @@ early. Full instructions are in [CONTRIBUTING.md](CONTRIBUTING.md).
 - [Architecture overview](docs/architecture/system-overview.md)
 - [Repository and ownership boundaries](docs/architecture/repository-boundaries.md)
 - [BFF OpenAPI v1](contracts/openapi/bff-v1.yaml)
+- [Financial-agent guide](services/financial-agent/README.md)
+- [Financial-agent OpenAPI v1](contracts/openapi/financial-agent-v1.yaml)
+- [Reference model card](ml/artifacts/financial-health-reference-v0.1.0/model-card.md)
 - [API and event conventions](docs/api/conventions.md)
 - [Security baseline](docs/security/security-baseline.md)
 - [Decision records](docs/decisions/README.md)

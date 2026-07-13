@@ -56,6 +56,10 @@ coverage/
 .ipynb_checkpoints/
 ml/artifacts/*
 !ml/artifacts/README.md
+!ml/artifacts/**/
+!ml/artifacts/**/manifest.json
+!ml/artifacts/**/model-card.md
+ml/evaluation/reports/*.json
 *.onnx
 *.pt
 *.pth

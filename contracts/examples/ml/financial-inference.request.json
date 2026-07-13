@@ -1,0 +1,61 @@
+{
+  "business_id": "biz_01J2X3CRUX000000000000001",
+  "computation_id": "cmp_01J2X3CRUX000000000000001",
+  "consent": {
+    "business_id": "biz_01J2X3CRUX000000000000001",
+    "consent_id": "con_01J2X3CRUX000000000000001",
+    "expires_at": "2026-07-14T12:00:00Z",
+    "policy_version": "consent-policy-v1",
+    "purpose": "financial_health_scoring",
+    "scopes": [
+      "account_transactions",
+      "gst_returns",
+      "loan_accounts"
+    ],
+    "status": "active",
+    "verified_at": "2026-07-13T11:59:00Z"
+  },
+  "correlation_id": "req_01J2X3CRUX000000000000001",
+  "features": {
+    "as_of": "2026-07-12T12:00:00Z",
+    "input_digest": "sha256:7013f15a8b115f217e1b7f89339c343fcb9505aa58fe3a753c15a13c91493c5d",
+    "preprocessing_version": "reference-preprocessing-v1",
+    "schema_version": "1.0.0",
+    "sources": [
+      {
+        "as_of": "2026-07-12T12:00:00Z",
+        "provenance_version": "synthetic-v1",
+        "source": "account_aggregator",
+        "status": "available",
+        "window_end": "2026-07-12T12:00:00Z",
+        "window_start": "2026-06-12T12:00:00Z"
+      },
+      {
+        "as_of": "2026-07-12T12:00:00Z",
+        "provenance_version": "synthetic-v1",
+        "source": "gst",
+        "status": "available",
+        "window_end": "2026-07-12T12:00:00Z",
+        "window_start": "2026-06-12T12:00:00Z"
+      },
+      {
+        "as_of": "2026-07-12T12:00:00Z",
+        "provenance_version": "synthetic-v1",
+        "source": "loan_accounts",
+        "status": "available",
+        "window_end": "2026-07-12T12:00:00Z",
+        "window_start": "2026-06-12T12:00:00Z"
+      }
+    ],
+    "values": {
+      "account_history_months": 36,
+      "bounced_payment_ratio": 0.02,
+      "cashflow_coverage_ratio": 1.35,
+      "cashflow_volatility": 0.25,
+      "emi_burden_ratio": 0.2,
+      "gst_on_time_ratio": 0.95,
+      "liquidity_ratio": 1.8,
+      "revenue_trend": 0.12
+    }
+  }
+}

@@ -1,0 +1,740 @@
+openapi: 3.1.0
+info:
+  title: Crux Financial Agent
+  summary: Guarded internal financial-health reference inference service.
+  description: Consumes normalized, non-PII financial features. This reference scorer is advisory-only
+    and is not a credit approval or underwriting model.
+  version: 0.1.0
+  x-contract-owner: financial-agent
+  x-primary-consumer: orchestrator
+paths:
+  /health/live:
+    get:
+      tags:
+      - Health
+      summary: Live
+      operationId: live_health_live_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /health/ready:
+    get:
+      tags:
+      - Health
+      summary: Ready
+      operationId: ready_health_ready_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /internal/v1/financial-inferences:
+    post:
+      tags:
+      - Financial inference
+      summary: Run guarded reference financial inference
+      operationId: create_financial_inference_internal_v1_financial_inferences_post
+      security:
+      - internalServiceToken: []
+      parameters:
+      - name: X-Request-ID
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            minLength: 8
+            maxLength: 128
+          - type: 'null'
+          description: End-to-end request correlation identifier.
+          title: X-Request-Id
+        description: End-to-end request correlation identifier.
+      - name: Traceparent
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 128
+          - type: 'null'
+          description: W3C distributed tracing context.
+          title: Traceparent
+        description: W3C distributed tracing context.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinancialInferenceRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinancialAgentResult'
+        '401':
+          description: Internal authentication failed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Request body exceeds policy.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Validation or guardrail rejection.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Result failed integrity checks.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+components:
+  schemas:
+    ConsentAttestation:
+      properties:
+        consent_id:
+          type: string
+          pattern: ^con_[A-Za-z0-9]{16,64}$
+          title: Consent Id
+        business_id:
+          type: string
+          pattern: ^biz_[A-Za-z0-9]{16,64}$
+          title: Business Id
+        purpose:
+          $ref: '#/components/schemas/ConsentPurpose'
+        scopes:
+          items:
+            $ref: '#/components/schemas/ConsentScope'
+          type: array
+          maxItems: 3
+          minItems: 1
+          title: Scopes
+        status:
+          $ref: '#/components/schemas/ConsentStatus'
+        verified_at:
+          type: string
+          format: date-time
+          title: Verified At
+        expires_at:
+          type: string
+          format: date-time
+          title: Expires At
+        policy_version:
+          type: string
+          maxLength: 64
+          minLength: 1
+          title: Policy Version
+      additionalProperties: false
+      type: object
+      required:
+      - consent_id
+      - business_id
+      - purpose
+      - scopes
+      - status
+      - verified_at
+      - expires_at
+      - policy_version
+      title: ConsentAttestation
+    ConsentPurpose:
+      type: string
+      enum:
+      - financial_health_scoring
+      title: ConsentPurpose
+    ConsentScope:
+      type: string
+      enum:
+      - account_transactions
+      - gst_returns
+      - loan_accounts
+      title: ConsentScope
+    ConsentStatus:
+      type: string
+      enum:
+      - pending
+      - active
+      - rejected
+      - expired
+      - revoked
+      title: ConsentStatus
+    DataSource:
+      type: string
+      enum:
+      - account_aggregator
+      - gst
+      - loan_accounts
+      title: DataSource
+    Effect:
+      type: string
+      enum:
+      - positive
+      - negative
+      - neutral
+      title: Effect
+    FeatureSnapshot:
+      properties:
+        schema_version:
+          type: string
+          const: 1.0.0
+          title: Schema Version
+        preprocessing_version:
+          type: string
+          maxLength: 64
+          minLength: 1
+          title: Preprocessing Version
+        as_of:
+          type: string
+          format: date-time
+          title: As Of
+        input_digest:
+          type: string
+          pattern: ^sha256:[a-f0-9]{64}$
+          title: Input Digest
+        values:
+          $ref: '#/components/schemas/FeatureValues'
+        sources:
+          items:
+            $ref: '#/components/schemas/SourceSnapshot'
+          type: array
+          maxItems: 3
+          minItems: 1
+          title: Sources
+      additionalProperties: false
+      type: object
+      required:
+      - schema_version
+      - preprocessing_version
+      - as_of
+      - input_digest
+      - values
+      - sources
+      title: FeatureSnapshot
+    FeatureValues:
+      properties:
+        liquidity_ratio:
+          anyOf:
+          - type: number
+            maximum: 10.0
+            minimum: 0.0
+          - type: 'null'
+          title: Liquidity Ratio
+        cashflow_coverage_ratio:
+          anyOf:
+          - type: number
+            maximum: 10.0
+            minimum: 0.0
+          - type: 'null'
+          title: Cashflow Coverage Ratio
+        cashflow_volatility:
+          anyOf:
+          - type: number
+            maximum: 3.0
+            minimum: 0.0
+          - type: 'null'
+          title: Cashflow Volatility
+        emi_burden_ratio:
+          anyOf:
+          - type: number
+            maximum: 2.0
+            minimum: 0.0
+          - type: 'null'
+          title: Emi Burden Ratio
+        gst_on_time_ratio:
+          anyOf:
+          - type: number
+            maximum: 1.0
+            minimum: 0.0
+          - type: 'null'
+          title: Gst On Time Ratio
+        revenue_trend:
+          anyOf:
+          - type: number
+            maximum: 1.0
+            minimum: -1.0
+          - type: 'null'
+          title: Revenue Trend
+        account_history_months:
+          anyOf:
+          - type: integer
+            maximum: 120.0
+            minimum: 0.0
+          - type: 'null'
+          title: Account History Months
+        bounced_payment_ratio:
+          anyOf:
+          - type: number
+            maximum: 1.0
+            minimum: 0.0
+          - type: 'null'
+          title: Bounced Payment Ratio
+      additionalProperties: false
+      type: object
+      title: FeatureValues
+      description: Allowlisted, unitless aggregates; missing is distinct from numeric zero.
+    FieldViolation:
+      properties:
+        field:
+          type: string
+          maxLength: 160
+          minLength: 1
+          title: Field
+        message:
+          type: string
+          maxLength: 280
+          minLength: 1
+          title: Message
+      additionalProperties: false
+      type: object
+      required:
+      - field
+      - message
+      title: FieldViolation
+    FinancialAgentResult:
+      properties:
+        computation_id:
+          type: string
+          pattern: ^cmp_[A-Za-z0-9]{16,64}$
+          title: Computation Id
+        business_id:
+          type: string
+          pattern: ^biz_[A-Za-z0-9]{16,64}$
+          title: Business Id
+        correlation_id:
+          type: string
+          maxLength: 128
+          minLength: 8
+          title: Correlation Id
+        computed_at:
+          type: string
+          format: date-time
+          title: Computed At
+        valid_until:
+          type: string
+          format: date-time
+          title: Valid Until
+        overall:
+          $ref: '#/components/schemas/ScoreMeasure'
+        health_band:
+          $ref: '#/components/schemas/HealthBand'
+        components:
+          items:
+            $ref: '#/components/schemas/ScoreComponent'
+          type: array
+          maxItems: 4
+          minItems: 4
+          title: Components
+        uncertainty:
+          $ref: '#/components/schemas/Uncertainty'
+        factors:
+          items:
+            $ref: '#/components/schemas/ScoreFactor'
+          type: array
+          maxItems: 8
+          title: Factors
+        model:
+          $ref: '#/components/schemas/ModelMetadata'
+        input_digest:
+          type: string
+          pattern: ^sha256:[a-f0-9]{64}$
+          title: Input Digest
+        consent_id:
+          type: string
+          pattern: ^con_[A-Za-z0-9]{16,64}$
+          title: Consent Id
+        guardrails:
+          $ref: '#/components/schemas/GuardrailReport'
+      additionalProperties: false
+      type: object
+      required:
+      - computation_id
+      - business_id
+      - correlation_id
+      - computed_at
+      - valid_until
+      - overall
+      - health_band
+      - components
+      - uncertainty
+      - factors
+      - model
+      - input_digest
+      - consent_id
+      - guardrails
+      title: FinancialAgentResult
+    FinancialInferenceRequest:
+      properties:
+        computation_id:
+          type: string
+          pattern: ^cmp_[A-Za-z0-9]{16,64}$
+          title: Computation Id
+        business_id:
+          type: string
+          pattern: ^biz_[A-Za-z0-9]{16,64}$
+          title: Business Id
+        correlation_id:
+          type: string
+          maxLength: 128
+          minLength: 8
+          title: Correlation Id
+        consent:
+          $ref: '#/components/schemas/ConsentAttestation'
+        features:
+          $ref: '#/components/schemas/FeatureSnapshot'
+      additionalProperties: false
+      type: object
+      required:
+      - computation_id
+      - business_id
+      - correlation_id
+      - consent
+      - features
+      title: FinancialInferenceRequest
+    GuardrailReport:
+      properties:
+        policy_version:
+          type: string
+          const: financial-inference-policy-v1
+          title: Policy Version
+        passed:
+          type: boolean
+          const: true
+          title: Passed
+        warnings:
+          items:
+            type: string
+          type: array
+          maxItems: 16
+          title: Warnings
+        decision_use:
+          type: string
+          const: advisory_only
+          title: Decision Use
+      additionalProperties: false
+      type: object
+      required:
+      - policy_version
+      - passed
+      - warnings
+      - decision_use
+      title: GuardrailReport
+    HealthBand:
+      type: string
+      enum:
+      - critical
+      - watch
+      - stable
+      - strong
+      title: HealthBand
+    HealthResponse:
+      properties:
+        status:
+          type: string
+          const: ok
+          title: Status
+        service:
+          type: string
+          const: financial-agent
+          title: Service
+        version:
+          type: string
+          const: 0.1.0
+          title: Version
+        model_version:
+          type: string
+          const: 0.1.0
+          title: Model Version
+      additionalProperties: false
+      type: object
+      required:
+      - status
+      - service
+      - version
+      - model_version
+      title: HealthResponse
+    MissingImpact:
+      type: string
+      enum:
+      - low
+      - medium
+      - high
+      title: MissingImpact
+    MissingInput:
+      properties:
+        code:
+          type: string
+          pattern: ^[a-z][a-z0-9_]{2,63}$
+          title: Code
+        impact:
+          $ref: '#/components/schemas/MissingImpact'
+      additionalProperties: false
+      type: object
+      required:
+      - code
+      - impact
+      title: MissingInput
+    ModelMetadata:
+      properties:
+        name:
+          type: string
+          const: crux_financial_health_reference
+          title: Name
+        version:
+          type: string
+          const: 0.1.0
+          title: Version
+        feature_schema_version:
+          type: string
+          const: 1.0.0
+          title: Feature Schema Version
+        preprocessing_version:
+          type: string
+          maxLength: 64
+          minLength: 1
+          title: Preprocessing Version
+        artifact_digest:
+          type: string
+          pattern: ^sha256:[a-f0-9]{64}$
+          title: Artifact Digest
+      additionalProperties: false
+      type: object
+      required:
+      - name
+      - version
+      - feature_schema_version
+      - preprocessing_version
+      - artifact_digest
+      title: ModelMetadata
+    Problem:
+      properties:
+        type:
+          type: string
+          const: about:blank
+          title: Type
+          default: about:blank
+        title:
+          type: string
+          maxLength: 120
+          minLength: 1
+          title: Title
+        status:
+          type: integer
+          maximum: 599.0
+          minimum: 400.0
+          title: Status
+        code:
+          type: string
+          pattern: ^[A-Z][A-Z0-9_]{2,63}$
+          title: Code
+        detail:
+          anyOf:
+          - type: string
+            maxLength: 600
+          - type: 'null'
+          title: Detail
+        request_id:
+          type: string
+          maxLength: 128
+          minLength: 8
+          title: Request Id
+        errors:
+          items:
+            $ref: '#/components/schemas/FieldViolation'
+          type: array
+          maxItems: 64
+          title: Errors
+      additionalProperties: false
+      type: object
+      required:
+      - title
+      - status
+      - code
+      - request_id
+      title: Problem
+    ScoreComponent:
+      properties:
+        code:
+          type: string
+          enum:
+          - liquidity
+          - cashflow_stability
+          - debt_capacity
+          - compliance
+          title: Code
+        label:
+          type: string
+          maxLength: 80
+          minLength: 1
+          title: Label
+        measure:
+          $ref: '#/components/schemas/ScoreMeasure'
+        weight:
+          type: number
+          maximum: 1.0
+          minimum: 0.0
+          title: Weight
+      additionalProperties: false
+      type: object
+      required:
+      - code
+      - label
+      - measure
+      - weight
+      title: ScoreComponent
+    ScoreFactor:
+      properties:
+        code:
+          type: string
+          pattern: ^[A-Z][A-Z0-9_]{2,63}$
+          title: Code
+        title:
+          type: string
+          maxLength: 120
+          minLength: 1
+          title: Title
+        effect:
+          $ref: '#/components/schemas/Effect'
+        impact:
+          type: number
+          maximum: 1.0
+          minimum: -1.0
+          title: Impact
+        evidence_codes:
+          items:
+            type: string
+          type: array
+          maxItems: 8
+          title: Evidence Codes
+      additionalProperties: false
+      type: object
+      required:
+      - code
+      - title
+      - effect
+      - impact
+      - evidence_codes
+      title: ScoreFactor
+    ScoreMeasure:
+      properties:
+        value:
+          type: number
+          maximum: 100.0
+          minimum: 0.0
+          title: Value
+        lower_bound:
+          type: number
+          maximum: 100.0
+          minimum: 0.0
+          title: Lower Bound
+        upper_bound:
+          type: number
+          maximum: 100.0
+          minimum: 0.0
+          title: Upper Bound
+      additionalProperties: false
+      type: object
+      required:
+      - value
+      - lower_bound
+      - upper_bound
+      title: ScoreMeasure
+    SourceSnapshot:
+      properties:
+        source:
+          $ref: '#/components/schemas/DataSource'
+        status:
+          $ref: '#/components/schemas/SourceStatus'
+        as_of:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: As Of
+        window_start:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Window Start
+        window_end:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Window End
+        provenance_version:
+          type: string
+          maxLength: 64
+          minLength: 1
+          title: Provenance Version
+      additionalProperties: false
+      type: object
+      required:
+      - source
+      - status
+      - as_of
+      - window_start
+      - window_end
+      - provenance_version
+      title: SourceSnapshot
+    SourceStatus:
+      type: string
+      enum:
+      - available
+      - partial
+      - missing
+      - stale
+      title: SourceStatus
+    Uncertainty:
+      properties:
+        method:
+          type: string
+          const: prior_shrinkage_reference_v1
+          title: Method
+        data_quality:
+          type: number
+          maximum: 1.0
+          minimum: 0.0
+          title: Data Quality
+        feature_coverage:
+          type: number
+          maximum: 1.0
+          minimum: 0.0
+          title: Feature Coverage
+        missing_inputs:
+          items:
+            $ref: '#/components/schemas/MissingInput'
+          type: array
+          title: Missing Inputs
+      additionalProperties: false
+      type: object
+      required:
+      - method
+      - data_quality
+      - feature_coverage
+      - missing_inputs
+      title: Uncertainty
+  securitySchemes:
+    internalServiceToken:
+      type: apiKey
+      description: Service credential supplied by the orchestrator; never a user token.
+      in: header
+      name: X-Crux-Internal-Token
+servers:
+- url: http://financial-agent:8080
+  description: Internal Compose service address

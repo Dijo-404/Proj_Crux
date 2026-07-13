@@ -13,7 +13,7 @@ another's internals.
 | `consent/`              | Consent purpose, scope, grant, expiry, and revocation           |
 | `integration/`          | Swappable AA, GST, eKYC, OCEN, and ULI adapters                 |
 | `orchestrator/`         | Score-job state, LangGraph DAG, retries, and agent coordination |
-| `financial-agent/`      | Feature preparation, imputation, scoring, and uncertainty       |
+| `financial-agent/`      | Guarded financial reference scoring and uncertainty             |
 | `industry-agent/`       | Sector benchmark and comparable-business retrieval              |
 | `fraud-agent/`          | Anomaly signals and fraud observations                          |
 | `explainability-agent/` | Grounded score factors and natural-language rendering           |
