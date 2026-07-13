@@ -1,0 +1,191 @@
+.container {
+  padding: 2rem;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.header {
+  margin-bottom: 2rem;
+}
+
+.backButton {
+  display: inline-block;
+  margin-bottom: 1.5rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.titleArea h1 {
+  margin-bottom: 8px;
+}
+
+.gstin {
+  font-family: var(--font-geist-mono), monospace;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+.cardContent {
+  padding: 24px;
+  animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cardContent:nth-child(1) { animation-delay: 0.1s; }
+.cardContent:nth-child(2) { animation-delay: 0.2s; }
+.cardContent:nth-child(3) { animation-delay: 0.3s; }
+.cardContent:nth-child(4) { animation-delay: 0.4s; }
+
+/* Score Card */
+.scoreDisplay {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.scoreCircle {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: var(--bg-primary);
+  box-shadow: var(--shadow-inset);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.scoreMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.label {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.value {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 1.1rem;
+}
+
+/* Confidence */
+.confidenceScale {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.scaleTrack {
+  height: 8px;
+  background: var(--border-subtle);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-inset);
+  overflow: hidden;
+}
+
+.scaleFill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  transform-origin: left;
+  animation: progressFill 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 0.5s;
+}
+
+.confidenceLabel {
+  font-size: 1rem;
+}
+
+.confidenceDesc {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+/* Benchmark */
+.benchmarkGraph {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.barLabel {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.barTrack {
+  height: 12px;
+  background: var(--border-subtle);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-inset);
+}
+
+.barFill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  transform-origin: left;
+  animation: progressFill 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 0.7s;
+}
+
+/* Risk Flags */
+.riskList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.riskItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.9rem;
+}
+
+.riskItem:last-child {
+  border-bottom: none;
+}
+
+.skeletonBlock {
+  width: 100%;
+  height: 200px;
+}
+
+.skeletonLine {
+  width: 60%;
+  height: 24px;
+  margin-bottom: 12px;
+}
+
+.loader, .error {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 50vh;
+  font-family: var(--font-serif), serif;
+  font-size: 1.25rem;
+}
+
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
