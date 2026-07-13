@@ -1,0 +1,129 @@
+{
+  "id": "scr_01J2X3CRUX000000000000001",
+  "business_id": "biz_01J2X3CRUX000000000000001",
+  "computed_at": "2026-07-13T10:02:18Z",
+  "valid_until": "2026-10-11T10:02:18Z",
+  "overall": {
+    "value": 72.4,
+    "lower_bound": 68.1,
+    "upper_bound": 76.7
+  },
+  "health_band": "stable",
+  "components": [
+    {
+      "code": "liquidity",
+      "label": "Liquidity",
+      "measure": {
+        "value": 78.0,
+        "lower_bound": 73.0,
+        "upper_bound": 82.0
+      },
+      "weight": 0.3
+    },
+    {
+      "code": "cashflow_stability",
+      "label": "Cash-flow stability",
+      "measure": {
+        "value": 74.0,
+        "lower_bound": 69.0,
+        "upper_bound": 79.0
+      },
+      "weight": 0.3
+    },
+    {
+      "code": "debt_capacity",
+      "label": "Debt capacity",
+      "measure": {
+        "value": 65.0,
+        "lower_bound": 58.0,
+        "upper_bound": 72.0
+      },
+      "weight": 0.25
+    },
+    {
+      "code": "compliance",
+      "label": "Compliance",
+      "measure": {
+        "value": 73.0,
+        "lower_bound": 70.0,
+        "upper_bound": 76.0
+      },
+      "weight": 0.15
+    }
+  ],
+  "uncertainty": {
+    "method": "bayesian_network_v1",
+    "data_quality": 0.82,
+    "missing_inputs": [
+      {
+        "code": "secured_loan_history",
+        "impact": "medium"
+      }
+    ]
+  },
+  "explanation": {
+    "summary": "Consistent inflows and adequate liquidity support the score. Limited secured-loan history increases uncertainty around debt capacity.",
+    "strengths": [
+      {
+        "code": "CONSISTENT_MONTHLY_INFLOW",
+        "title": "Consistent monthly inflows",
+        "effect": "positive",
+        "impact": 0.34,
+        "evidence_codes": ["AA_MONTHLY_INFLOW_STABILITY"]
+      }
+    ],
+    "weaknesses": [
+      {
+        "code": "LIMITED_LOAN_HISTORY",
+        "title": "Limited secured-loan history",
+        "effect": "negative",
+        "impact": -0.18,
+        "evidence_codes": ["LOAN_HISTORY_PARTIAL"]
+      }
+    ],
+    "risk_drivers": [
+      {
+        "code": "GST_FILING_VARIANCE",
+        "title": "Some variation in GST filing timing",
+        "effect": "negative",
+        "impact": -0.12,
+        "evidence_codes": ["GST_LATE_FILING_COUNT"]
+      }
+    ]
+  },
+  "benchmark": {
+    "sector_code": "RETAIL_FOOD",
+    "cohort_size": 420,
+    "percentile": 67.0,
+    "data_version": "synthetic-benchmark-2026-07",
+    "as_of": "2026-07-01"
+  },
+  "fraud_summary": {
+    "signal_count": 1,
+    "maximum_severity": "low",
+    "review_recommended": false
+  },
+  "data_sources": [
+    {
+      "source": "account_aggregator",
+      "status": "available",
+      "as_of": "2026-07-12T18:30:00Z"
+    },
+    {
+      "source": "gst",
+      "status": "available",
+      "as_of": "2026-06-30T00:00:00Z"
+    },
+    {
+      "source": "loan_accounts",
+      "status": "partial",
+      "as_of": "2026-06-30T00:00:00Z"
+    }
+  ],
+  "provenance": {
+    "model_name": "crux_financial_health_baseline",
+    "model_version": "0.1.0-demo",
+    "feature_schema_version": "1.0.0",
+    "contract_version": "1.0.0"
+  }
+}

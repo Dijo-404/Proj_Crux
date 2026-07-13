@@ -1,0 +1,12 @@
+{
+  "id": "con_01J2X3CRUX000000000000001",
+  "business_id": "biz_01J2X3CRUX000000000000001",
+  "purpose": "financial_health_scoring",
+  "scopes": ["account_transactions", "gst_returns", "loan_accounts"],
+  "status": "active",
+  "provider": "mock-aa",
+  "created_at": "2026-07-13T10:00:00Z",
+  "granted_at": "2026-07-13T10:01:00Z",
+  "expires_at": "2026-08-12T10:01:00Z",
+  "revoked_at": null
+}

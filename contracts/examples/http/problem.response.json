@@ -1,0 +1,9 @@
+{
+  "type": "about:blank",
+  "title": "Consent has expired",
+  "status": 409,
+  "code": "CONSENT_EXPIRED",
+  "detail": "Renew consent before requesting a new score.",
+  "request_id": "req_01J2X3CRUX000000000000001",
+  "errors": []
+}

@@ -110,3 +110,5 @@ the same review and checks. After merge, active feature branches rebase on
 Protect `main`, block force pushes and deletion, require current reviews and CI,
 and enable squash merge. Once real team handles are known, add CODEOWNERS by
 component. These are repository-host settings and must be configured separately.
+
+For contract pull requests, require the `Contract validation` status check.

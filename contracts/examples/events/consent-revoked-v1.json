@@ -1,0 +1,17 @@
+{
+  "event_id": "evt_01J2X3CRUX000000000000005",
+  "event_type": "consent.revoked",
+  "event_version": 1,
+  "occurred_at": "2026-07-13T11:00:00Z",
+  "producer": "consent",
+  "correlation_id": "req_01J2X3CRUX000000000000003",
+  "causation_id": null,
+  "subject_id": "biz_01J2X3CRUX000000000000001",
+  "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
+  "data": {
+    "consent_id": "con_01J2X3CRUX000000000000001",
+    "business_id": "biz_01J2X3CRUX000000000000001",
+    "reason": "user_requested",
+    "revoked_at": "2026-07-13T11:00:00Z"
+  }
+}

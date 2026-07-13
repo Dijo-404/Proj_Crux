@@ -1,0 +1,72 @@
+version: 1
+examples:
+  - file: http/create-consent.request.json
+    source: openapi
+    document: ../openapi/bff-v1.yaml
+    schema: CreateConsentRequest
+    valid: true
+  - file: http/consent.response.json
+    source: openapi
+    document: ../openapi/bff-v1.yaml
+    schema: Consent
+    valid: true
+  - file: http/create-consent-revocation.request.json
+    source: openapi
+    document: ../openapi/bff-v1.yaml
+    schema: CreateConsentRevocationRequest
+    valid: true
+  - file: http/consent-revocation.response.json
+    source: openapi
+    document: ../openapi/bff-v1.yaml
+    schema: ConsentRevocation
+    valid: true
+  - file: http/create-score-computation.request.json
+    source: openapi
+    document: ../openapi/bff-v1.yaml
+    schema: CreateScoreComputationRequest
+    valid: true
+  - file: http/score-computation.queued.response.json
+    source: openapi
+    document: ../openapi/bff-v1.yaml
+    schema: ScoreComputation
+    valid: true
+  - file: http/score-computation.succeeded.response.json
+    source: openapi
+    document: ../openapi/bff-v1.yaml
+    schema: ScoreComputation
+    valid: true
+  - file: http/score.response.json
+    source: openapi
+    document: ../openapi/bff-v1.yaml
+    schema: FinancialHealthScore
+    valid: true
+  - file: http/problem.response.json
+    source: openapi
+    document: ../openapi/bff-v1.yaml
+    schema: Problem
+    valid: true
+  - file: invalid/create-score-computation.missing-consent.json
+    source: openapi
+    document: ../openapi/bff-v1.yaml
+    schema: CreateScoreComputationRequest
+    valid: false
+  - file: events/scoring-requested-v1.json
+    source: json-schema
+    document: ../events/scoring-requested-v1.schema.json
+    valid: true
+  - file: events/scoring-completed-v1.json
+    source: json-schema
+    document: ../events/scoring-completed-v1.schema.json
+    valid: true
+  - file: events/scoring-failed-v1.json
+    source: json-schema
+    document: ../events/scoring-failed-v1.schema.json
+    valid: true
+  - file: events/consent-revoked-v1.json
+    source: json-schema
+    document: ../events/consent-revoked-v1.schema.json
+    valid: true
+  - file: invalid/scoring-completed.unexpected-data.json
+    source: json-schema
+    document: ../events/scoring-completed-v1.schema.json
+    valid: false

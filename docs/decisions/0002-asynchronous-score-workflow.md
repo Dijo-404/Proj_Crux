@@ -15,8 +15,8 @@ would create timeouts, duplicate submissions, and poor failure recovery.
 
 Score computation is an asynchronous job.
 
-- `POST /v1/scores/compute` requires an idempotency key and returns
-  `202 Accepted`, a job identifier, and a status location.
+- `POST /v1/score-computations` requires an idempotency key and returns
+  `202 Accepted`, a computation identifier, and the resource location to poll.
 - NATS is the MVP event transport.
 - The orchestrator runs financial, industry, and fraud tasks concurrently, then
   runs dependent explanation and permitted growth tasks.

@@ -1,0 +1,19 @@
+{
+  "id": "cmp_01J2X3CRUX000000000000001",
+  "business_id": "biz_01J2X3CRUX000000000000001",
+  "consent_id": "con_01J2X3CRUX000000000000001",
+  "status": "queued",
+  "submitted_at": "2026-07-13T10:02:00Z",
+  "started_at": null,
+  "completed_at": null,
+  "progress": {
+    "stage": "queued",
+    "percent": 0
+  },
+  "score_id": null,
+  "failure": null,
+  "links": {
+    "self": "/v1/score-computations/cmp_01J2X3CRUX000000000000001",
+    "score": null
+  }
+}

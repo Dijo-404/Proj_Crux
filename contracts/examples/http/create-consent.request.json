@@ -1,0 +1,6 @@
+{
+  "business_id": "biz_01J2X3CRUX000000000000001",
+  "purpose": "financial_health_scoring",
+  "scopes": ["account_transactions", "gst_returns", "loan_accounts"],
+  "requested_duration_days": 30
+}

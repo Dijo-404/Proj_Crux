@@ -1,0 +1,47 @@
+name: Contract validation
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/contracts.yml"
+      - "contracts/**"
+      - "scripts/validate_contracts.py"
+      - "tests/contract/**"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/contracts.yml"
+      - "contracts/**"
+      - "scripts/validate_contracts.py"
+      - "tests/contract/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contracts-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate OpenAPI, events, and examples
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/contract/requirements.txt
+
+      - name: Install contract tools
+        run: python -m pip install -r tests/contract/requirements.txt
+
+      - name: Validate contracts
+        run: python scripts/validate_contracts.py --verbose

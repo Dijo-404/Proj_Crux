@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.crux.local/events/consent-revoked-v1.schema.json",
+  "title": "Consent revoked event v1",
+  "description": "Notifies consumers that consent no longer authorizes new processing.",
+  "allOf": [
+    {
+      "$ref": "common-envelope-v1.schema.json"
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "consent.revoked"
+        },
+        "event_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "consent"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["consent_id", "business_id", "reason", "revoked_at"],
+          "properties": {
+            "consent_id": {
+              "type": "string",
+              "pattern": "^con_[A-Za-z0-9]{16,64}$"
+            },
+            "business_id": {
+              "type": "string",
+              "pattern": "^biz_[A-Za-z0-9]{16,64}$"
+            },
+            "reason": {
+              "type": "string",
+              "enum": [
+                "user_requested",
+                "purpose_completed",
+                "suspected_compromise",
+                "account_closed"
+              ]
+            },
+            "revoked_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

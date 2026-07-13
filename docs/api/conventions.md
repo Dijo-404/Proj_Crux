@@ -18,13 +18,13 @@ the providing service.
 
 ### Standard headers
 
-| Header                      | Direction | Purpose                                |
-| --------------------------- | --------- | -------------------------------------- |
-| `Authorization: Bearer ...` | Request   | Authenticated identity                 |
-| `X-Request-ID`              | Both      | End-to-end diagnostic correlation      |
-| `Idempotency-Key`           | Request   | Deduplicate retried commands           |
-| `Traceparent`               | Both      | W3C distributed tracing context        |
-| `Location`                  | Response  | URI of a created resource or async job |
+| Header                      | Direction | Purpose                                         |
+| --------------------------- | --------- | ----------------------------------------------- |
+| `Authorization: Bearer ...` | Request   | Authenticated identity                          |
+| `X-Request-ID`              | Both      | End-to-end diagnostic correlation               |
+| `Idempotency-Key`           | Request   | Deduplicate retried commands                    |
+| `Traceparent`               | Both      | W3C distributed tracing context                 |
+| `Location`                  | Response  | URI of a created or accepted operation resource |
 
 The gateway may create `X-Request-ID` when a trusted client does not provide one.
 Never use a header supplied by an untrusted client as authorization evidence.
@@ -33,24 +33,29 @@ Never use a header supplied by an untrusted client as authorization evidence.
 
 - `200 OK` for successful reads and commands with an immediate response.
 - `201 Created` when a resource is created synchronously; include `Location`.
-- `202 Accepted` for score computation and other asynchronous jobs; return a job
-  resource and `Location`.
+- `202 Accepted` for score computation and other asynchronous work; return the
+  accepted operation resource and `Location`.
 - `204 No Content` for successful operations with no response body.
 
-Example asynchronous response:
+Abridged asynchronous response; the
+[canonical full fixture](../../contracts/examples/http/score-computation.queued.response.json)
+defines every required field:
 
 ```json
 {
-  "job_id": "job_01J...",
+  "id": "cmp_01J...",
   "status": "queued",
-  "resource_type": "score_computation",
   "submitted_at": "2026-07-13T12:00:00Z",
-  "status_url": "/v1/jobs/job_01J..."
+  "links": {
+    "self": "/v1/score-computations/cmp_01J...",
+    "score": null
+  }
 }
 ```
 
-Job states are `queued`, `running`, `succeeded`, `failed`, and `cancelled`.
-Terminal failures include a stable reason code and a safe user-facing message.
+Computation states are `queued`, `running`, `succeeded`, `failed`, and
+`cancelled`. Terminal failures include a stable reason code and a safe
+user-facing message.
 
 ### Errors
 
@@ -59,7 +64,7 @@ provider payloads, model features, SQL, tokens, or personal data.
 
 ```json
 {
-  "type": "https://docs.example.invalid/problems/consent-expired",
+  "type": "about:blank",
   "title": "Consent has expired",
   "status": 409,
   "code": "CONSENT_EXPIRED",
@@ -69,8 +74,7 @@ provider payloads, model features, SQL, tokens, or personal data.
 ```
 
 `code` is a stable machine-readable identifier. `detail` may change and must not
-be parsed by clients. Replace the placeholder problem type base before the first
-public deployment.
+be parsed by clients. Clients must display a safe fallback for unknown codes.
 
 ### Pagination and filtering
 
